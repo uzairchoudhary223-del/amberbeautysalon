@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amber Beauty Salon – Rahim Yar Khan</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --gold: #c9a96e; --gold-light: #e8d5b0; --gold-dark: #8a6d3b;
+    --rose: #d4829a; --rose-light: #f5e6ec; --blush: #f9f1f4;
+    --deep: #1a0f14; --ink: #2e1a22; --muted: #7a6570; --cream: #fdf8f5; --white: #ffffff;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Jost', sans-serif; background: var(--cream); color: var(--ink); overflow-x: hidden; }
+
+  .cursor { width: 10px; height: 10px; border-radius: 50%; background: var(--gold); position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999; mix-blend-mode: multiply; }
+  .cursor-ring { width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--gold); position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9998; opacity: 0.6; }
+
+  nav { position: fixed; top: 0; width: 100%; z-index: 900; padding: 0 5%; display: flex; align-items: center; justify-content: space-between; height: 72px; background: rgba(26,15,20,0.92); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(201,169,110,0.2); transition: all 0.4s; }
+  nav.scrolled { height: 60px; background: rgba(26,15,20,0.98); }
+  .nav-logo { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--gold); letter-spacing: 0.05em; }
+  .nav-logo span { font-style: italic; color: var(--rose); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { color: rgba(255,255,255,0.75); text-decoration: none; font-size: 0.82rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; transition: color 0.3s; position: relative; }
+  .nav-links a::after { content: ''; position: absolute; bottom: -3px; left: 0; width: 0; height: 1px; background: var(--gold); transition: width 0.3s; }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-cta { background: var(--gold); color: var(--deep); padding: 0.55rem 1.4rem; border-radius: 2px; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; transition: all 0.3s; }
+  .nav-cta:hover { background: var(--gold-light); }
+
+  #hero { min-height: 100vh; display: flex; align-items: center; background: var(--deep); position: relative; overflow: hidden; }
+  .hero-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 80% 60% at 70% 50%, rgba(201,169,110,0.08) 0%, transparent 70%), radial-gradient(ellipse 50% 80% at 20% 80%, rgba(212,130,154,0.07) 0%, transparent 60%); }
+  .hero-pattern { position: absolute; inset: 0; opacity: 0.04; background-image: repeating-linear-gradient(45deg, var(--gold) 0, var(--gold) 1px, transparent 0, transparent 50%); background-size: 30px 30px; }
+  .hero-content { position: relative; z-index: 2; padding: 0 8%; max-width: 680px; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(201,169,110,0.12); border: 1px solid rgba(201,169,110,0.3); color: var(--gold-light); font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; padding: 0.4rem 1rem; border-radius: 2px; margin-bottom: 2rem; opacity: 0; animation: fadeUp 0.8s 0.2s forwards; }
+  .hero-title { font-family: 'Playfair Display', serif; font-size: clamp(2.8rem, 6vw, 5rem); line-height: 1.1; color: var(--white); margin-bottom: 1.5rem; opacity: 0; animation: fadeUp 0.8s 0.4s forwards; }
+  .hero-title em { color: var(--gold); font-style: italic; }
+  .hero-desc { font-size: 1rem; color: rgba(255,255,255,0.55); line-height: 1.8; margin-bottom: 2.5rem; font-weight: 300; opacity: 0; animation: fadeUp 0.8s 0.6s forwards; }
+  .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; opacity: 0; animation: fadeUp 0.8s 0.8s forwards; }
+  .btn-primary { background: var(--gold); color: var(--deep); padding: 0.9rem 2.2rem; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; border: none; border-radius: 2px; cursor: pointer; text-decoration: none; transition: all 0.3s; display: inline-block; }
+  .btn-primary:hover { background: var(--gold-light); transform: translateY(-2px); box-shadow: 0 12px 30px rgba(201,169,110,0.3); }
+  .btn-outline { background: transparent; color: var(--white); padding: 0.9rem 2.2rem; font-size: 0.82rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; border: 1px solid rgba(255,255,255,0.25); border-radius: 2px; cursor: pointer; text-decoration: none; transition: all 0.3s; display: inline-block; }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+  .hero-stats { position: absolute; bottom: 60px; right: 8%; display: flex; gap: 3rem; opacity: 0; animation: fadeUp 0.8s 1s forwards; }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 2.2rem; color: var(--gold); line-height: 1; }
+  .stat-label { font-size: 0.7rem; color: rgba(255,255,255,0.4); letter-spacing: 0.15em; text-transform: uppercase; margin-top: 4px; }
+  .hero-scroll { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; color: rgba(255,255,255,0.3); font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; animation: bounce 2s infinite; }
+  .scroll-line { width: 1px; height: 40px; background: linear-gradient(to bottom, rgba(201,169,110,0.6), transparent); }
+
+  .marquee-wrap { background: var(--gold); padding: 0.8rem 0; overflow: hidden; }
+  .marquee-track { display: flex; white-space: nowrap; animation: marquee 25s linear infinite; }
+  .marquee-item { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--deep); padding: 0 2rem; }
+  .marquee-item::after { content: '✦'; margin-left: 2rem; }
+
+  section { padding: 7rem 8%; }
+  .section-label { font-size: 0.72rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.8rem; display: block; }
+  .section-title { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.2; color: var(--ink); margin-bottom: 1rem; }
+  .section-title em { color: var(--rose); font-style: italic; }
+  .section-sub { color: var(--muted); line-height: 1.8; max-width: 520px; }
+  .divider { width: 50px; height: 2px; background: var(--gold); margin: 1.5rem 0; }
+
+  #about { background: var(--white); }
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+  .about-visual { position: relative; height: 500px; }
+  .about-card { position: absolute; border-radius: 4px; overflow: hidden; }
+  .about-card-main { width: 75%; height: 85%; top: 0; left: 0; background: linear-gradient(135deg, #3d1f2e 0%, #1a0f14 100%); display: flex; align-items: center; justify-content: center; font-size: 6rem; }
+  .about-card-accent { width: 50%; height: 45%; bottom: 0; right: 0; background: var(--blush); border: 1px solid var(--gold-light); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3rem; padding: 1.5rem; }
+  .accent-num { font-family: 'Playfair Display', serif; font-size: 2.5rem; color: var(--gold); }
+  .accent-txt { font-size: 0.75rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; text-align: center; }
+  .badge-float { position: absolute; top: 50%; left: 60%; transform: translate(-50%, -50%); background: var(--gold); color: var(--deep); padding: 0.6rem 1.2rem; border-radius: 2px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; white-space: nowrap; }
+  .about-features { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 2rem; }
+  .feature { display: flex; gap: 0.8rem; align-items: flex-start; }
+  .feature-icon { color: var(--gold); font-size: 1.2rem; flex-shrink: 0; margin-top: 2px; }
+  .feature-text h4 { font-size: 0.85rem; font-weight: 600; color: var(--ink); margin-bottom: 3px; }
+  .feature-text p { font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+
+  #services { background: var(--blush); }
+  .services-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 3.5rem; }
+  .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5px; background: rgba(201,169,110,0.15); }
+  .service-card { background: var(--white); padding: 2.5rem 2rem; position: relative; overflow: hidden; transition: all 0.4s cubic-bezier(0.25,0.46,0.45,0.94); }
+  .service-card::before { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform 0.4s; }
+  .service-card:hover { transform: translateY(-6px); box-shadow: 0 20px 50px rgba(26,15,20,0.1); z-index: 1; }
+  .service-card:hover::before { transform: scaleX(1); }
+  .service-icon { font-size: 2.2rem; margin-bottom: 1.2rem; display: block; }
+  .service-name { font-family: 'Playfair Display', serif; font-size: 1.25rem; color: var(--ink); margin-bottom: 0.5rem; }
+  .service-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.7; margin-bottom: 1.2rem; }
+  .service-price { font-size: 0.8rem; color: var(--gold-dark); font-weight: 600; }
+  .service-price span { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--gold); }
+
+  #gallery { background: var(--deep); }
+  #gallery .section-title { color: var(--white); }
+  #gallery .section-sub { color: rgba(255,255,255,0.45); }
+  .gallery-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 3rem; }
+  .gallery-item { border-radius: 4px; overflow: hidden; position: relative; cursor: pointer; transition: transform 0.4s; }
+  .gallery-item:hover { transform: scale(0.98); }
+  .gallery-item:hover .gallery-overlay { opacity: 1; }
+  .gallery-item:nth-child(1) { grid-column: span 2; grid-row: span 2; }
+  .gallery-item:nth-child(4) { grid-column: span 2; }
+  .gallery-box { width: 100%; height: 100%; min-height: 180px; display: flex; align-items: center; justify-content: center; font-size: 3rem; }
+  .g1 { background: linear-gradient(135deg,#3d1a28,#1a0f14); }
+  .g2 { background: linear-gradient(135deg,#2a1830,#1a1025); }
+  .g3 { background: linear-gradient(135deg,#1e1530,#0d0a1e); }
+  .g4 { background: linear-gradient(135deg,#2e1520,#1a0a12); }
+  .g5 { background: linear-gradient(135deg,#1a1525,#0d0a14); }
+  .gallery-overlay { position: absolute; inset: 0; background: rgba(201,169,110,0.15); opacity: 0; transition: opacity 0.3s; display: flex; align-items: center; justify-content: center; }
+  .gallery-overlay span { color: var(--gold); font-size: 1.5rem; }
+
+  #pricing { background: var(--white); }
+  .pricing-tabs { display: flex; gap: 0; margin-bottom: 3rem; border-bottom: 1px solid var(--gold-light); }
+  .tab-btn { padding: 0.8rem 2rem; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; background: none; border: none; cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.3s; font-family: 'Jost', sans-serif; }
+  .tab-btn.active { color: var(--gold-dark); border-bottom-color: var(--gold); }
+  .tab-btn:hover { color: var(--ink); }
+  .pricing-content { display: none; }
+  .pricing-content.active { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--gold-light); }
+  .price-row { display: flex; justify-content: space-between; align-items: center; padding: 1.1rem 1.5rem; background: var(--white); transition: background 0.2s; }
+  .price-row:hover { background: var(--blush); }
+  .price-name { font-size: 0.88rem; color: var(--ink); }
+  .price-tag { font-family: 'Playfair Display', serif; color: var(--gold-dark); font-size: 1rem; }
+
+  #testimonials { background: var(--blush); }
+  .testimonials-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 3rem; }
+  .testimonial-card { background: var(--white); padding: 2rem; border-radius: 4px; border-left: 3px solid var(--gold); transition: transform 0.3s, box-shadow 0.3s; }
+  .testimonial-card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(26,15,20,0.08); }
+  .stars { color: var(--gold); font-size: 0.9rem; letter-spacing: 2px; margin-bottom: 1rem; }
+  .testimonial-text { font-size: 0.88rem; color: var(--muted); line-height: 1.8; margin-bottom: 1.2rem; font-style: italic; }
+  .testimonial-author { font-size: 0.8rem; font-weight: 600; color: var(--ink); }
+  .testimonial-date { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+  #appointment { background: var(--deep); position: relative; overflow: hidden; }
+  #appointment::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 70% 60% at 80% 50%, rgba(201,169,110,0.06) 0%, transparent 70%); }
+  #appointment .section-title { color: var(--white); }
+  #appointment .section-sub { color: rgba(255,255,255,0.45); }
+  .appt-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 5rem; align-items: start; margin-top: 3rem; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .form-group { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1rem; }
+  .form-group label { font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(255,255,255,0.5); }
+  .form-group input, .form-group select, .form-group textarea { background: rgba(255,255,255,0.06); border: 1px solid rgba(201,169,110,0.2); border-radius: 2px; padding: 0.85rem 1rem; color: var(--white); font-family: 'Jost', sans-serif; font-size: 0.88rem; transition: border-color 0.3s, background 0.3s; outline: none; width: 100%; }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--gold); background: rgba(201,169,110,0.08); }
+  .form-group select option { background: var(--deep); }
+  .form-group textarea { min-height: 100px; resize: vertical; }
+  .submit-btn { width: 100%; padding: 1rem; background: var(--gold); border: none; border-radius: 2px; cursor: pointer; font-family: 'Jost', sans-serif; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--deep); transition: all 0.3s; margin-top: 0.5rem; }
+  .submit-btn:hover { background: var(--gold-light); transform: translateY(-2px); }
+  .info-block { margin-bottom: 2.5rem; }
+  .info-block h3 { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--gold-light); margin-bottom: 1rem; }
+  .info-item { display: flex; gap: 0.8rem; align-items: flex-start; margin-bottom: 0.8rem; }
+  .info-icon { color: var(--gold); font-size: 1rem; flex-shrink: 0; margin-top: 2px; }
+  .info-text { font-size: 0.85rem; color: rgba(255,255,255,0.55); line-height: 1.6; }
+  .hours-grid { display: grid; gap: 0.5rem; }
+  .hours-row { display: flex; justify-content: space-between; font-size: 0.82rem; color: rgba(255,255,255,0.5); padding: 0.4rem 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .hours-row .day { color: rgba(255,255,255,0.7); }
+  .hours-row .time { color: var(--gold); }
+
+  #contact { background: var(--white); }
+  .contact-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 5rem; margin-top: 3rem; }
+  .contact-card { background: var(--blush); border: 1px solid var(--gold-light); border-radius: 4px; padding: 2.5rem; }
+  .contact-card h3 { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--ink); margin-bottom: 1.5rem; }
+  .contact-item { display: flex; gap: 1rem; margin-bottom: 1.5rem; align-items: flex-start; }
+  .contact-icon { width: 40px; height: 40px; background: var(--gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+  .contact-detail h4 { font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+  .contact-detail p, .contact-detail a { font-size: 0.88rem; color: var(--ink); text-decoration: none; line-height: 1.6; }
+  .contact-detail a:hover { color: var(--gold-dark); }
+  .contact-form .fg { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1rem; }
+  .contact-form .fg label { font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
+  .contact-form .fg input, .contact-form .fg textarea { background: var(--white); border: 1px solid rgba(201,169,110,0.3); border-radius: 2px; padding: 0.85rem 1rem; color: var(--ink); font-family: 'Jost', sans-serif; font-size: 0.88rem; width: 100%; outline: none; transition: border-color 0.3s; }
+  .contact-form .fg input:focus, .contact-form .fg textarea:focus { border-color: var(--gold); }
+  .contact-form .fg textarea { min-height: 140px; resize: vertical; }
+  .social-links { display: flex; gap: 1rem; margin-top: 2rem; }
+  .social-link { width: 38px; height: 38px; border: 1px solid var(--gold-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; color: var(--gold-dark); transition: all 0.3s; text-decoration: none; }
+  .social-link:hover { background: var(--gold); border-color: var(--gold); }
+
+  footer { background: var(--deep); color: rgba(255,255,255,0.4); padding: 3rem 8%; text-align: center; border-top: 1px solid rgba(201,169,110,0.15); }
+  .footer-logo { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--gold); margin-bottom: 0.5rem; }
+  .footer-logo em { font-style: italic; color: var(--rose); }
+
+  .success-msg { background: rgba(201,169,110,0.1); border: 1px solid var(--gold); color: var(--gold-light); padding: 1rem; border-radius: 2px; text-align: center; font-size: 0.85rem; display: none; margin-top: 1rem; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes bounce { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-8px); } }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 900px) {
+    .nav-links, .nav-cta { display: none; }
+    .about-grid, .appt-grid, .contact-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+    .services-grid { grid-template-columns: repeat(2, 1fr); }
+    .testimonials-grid { grid-template-columns: 1fr; }
+    .pricing-content.active { grid-template-columns: 1fr; }
+    .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+    .gallery-item:nth-child(1) { grid-column: span 2; }
+    .gallery-item:nth-child(4) { grid-column: span 1; }
+    .form-row { grid-template-columns: 1fr; }
+    .hero-stats { position: static; margin-top: 3rem; justify-content: flex-start; }
+    .services-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+    .about-visual { height: 320px; }
+  }
+  @media (max-width: 600px) {
+    .services-grid { grid-template-columns: 1fr; }
+    section { padding: 4rem 5%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav id="navbar">
+  <div class="nav-logo">Amber <span>Beauty</span></div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#testimonials">Reviews</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#appointment" class="nav-cta">Book Now</a>
+</nav>
+
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-pattern"></div>
+  <div class="hero-content">
+    <span class="hero-badge">✦ Rahim Yar Khan's Premier Salon</span>
+    <h1 class="hero-title">Where Beauty <em>Meets</em><br>Artistry</h1>
+    <p class="hero-desc">Step into a world of elegance and transformation. At Amber Beauty Salon, we craft experiences as unique as you — from bridal masterpieces to everyday glamour.</p>
+    <div class="hero-actions">
+      <a href="#appointment" class="btn-primary">Book Appointment</a>
+      <a href="#services" class="btn-outline">Our Services</a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">500+</div><div class="stat-label">Happy Clients</div></div>
+    <div class="stat"><div class="stat-num">8+</div><div class="stat-label">Years Open</div></div>
+    <div class="stat"><div class="stat-num">20+</div><div class="stat-label">Services</div></div>
+  </div>
+  <div class="hero-scroll"><div class="scroll-line"></div>scroll</div>
+</section>
+
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-item">Bridal Makeover</span><span class="marquee-item">Hair Styling</span><span class="marquee-item">Facial Treatment</span><span class="marquee-item">Mehndi Design</span><span class="marquee-item">Waxing & Threading</span><span class="marquee-item">Manicure & Pedicure</span><span class="marquee-item">Hair Coloring</span><span class="marquee-item">Keratin Treatment</span><span class="marquee-item">Bridal Makeover</span><span class="marquee-item">Hair Styling</span><span class="marquee-item">Facial Treatment</span><span class="marquee-item">Mehndi Design</span><span class="marquee-item">Waxing & Threading</span><span class="marquee-item">Manicure & Pedicure</span><span class="marquee-item">Hair Coloring</span><span class="marquee-item">Keratin Treatment</span>
+  </div>
+</div>
+
+<section id="about">
+  <div class="about-grid">
+    <div class="about-visual reveal">
+      <div class="about-card about-card-main">💆‍♀️</div>
+      <div class="about-card about-card-accent">
+        <div class="accent-num">★ 3.8</div>
+        <div class="accent-txt">Google Rating<br>70+ Reviews</div>
+      </div>
+      <div class="badge-float">Est. Rahim Yar Khan</div>
+    </div>
+    <div class="reveal">
+      <span class="section-label">Our Story</span>
+      <h2 class="section-title">Crafting Beauty<br>with <em>Passion</em></h2>
+      <div class="divider"></div>
+      <p class="section-sub">Amber Beauty Salon is Rahim Yar Khan's trusted destination for premium beauty services. Located next to Cafe D'bono on Club Road, Scheme-B, our team specializes in bridal makeovers, hair transformations, and complete beauty rituals for every occasion.</p>
+      <p class="section-sub" style="margin-top:1rem;">Our skilled stylists — including Amber's own family — bring expertise, creativity, and heartfelt care to every client who walks through our doors.</p>
+      <div class="about-features">
+        <div class="feature"><span class="feature-icon">✦</span><div class="feature-text"><h4>Expert Stylists</h4><p>Trained professionals with years of experience</p></div></div>
+        <div class="feature"><span class="feature-icon">✦</span><div class="feature-text"><h4>Premium Products</h4><p>Only trusted, high-quality beauty products</p></div></div>
+        <div class="feature"><span class="feature-icon">✦</span><div class="feature-text"><h4>Bridal Specialists</h4><p>Complete packages for your special day</p></div></div>
+        <div class="feature"><span class="feature-icon">✦</span><div class="feature-text"><h4>Hygienic Standards</h4><p>Clean, sanitized tools and workspace always</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="services">
+  <div class="services-header">
+    <div>
+      <span class="section-label">What We Offer</span>
+      <h2 class="section-title">Our <em>Signature</em> Services</h2>
+    </div>
+    <a href="#appointment" class="btn-primary" style="flex-shrink:0">Book a Service</a>
+  </div>
+  <div class="services-grid reveal">
+    <div class="service-card"><span class="service-icon">👰</span><h3 class="service-name">Bridal Makeover</h3><p class="service-desc">Complete bridal transformation — from base to finish — using premium products tailored to your look and event style.</p><div class="service-price">Starting from <span>PKR 5,000</span></div></div>
+    <div class="service-card"><span class="service-icon">✂️</span><h3 class="service-name">Hair Styling</h3><p class="service-desc">Messy buns, blowouts, curls, straight styles — our stylists handle all hair types including short, long, and difficult textures.</p><div class="service-price">Starting from <span>PKR 800</span></div></div>
+    <div class="service-card"><span class="service-icon">🌿</span><h3 class="service-name">Facial Treatments</h3><p class="service-desc">Skin-rejuvenating facials using quality products — from deep cleansing to brightening and anti-aging treatments.</p><div class="service-price">Starting from <span>PKR 1,200</span></div></div>
+    <div class="service-card"><span class="service-icon">🎨</span><h3 class="service-name">Hair Coloring</h3><p class="service-desc">Global color, highlights, balayage, ombre — achieve the hair color you've always dreamed of with expert application.</p><div class="service-price">Starting from <span>PKR 2,500</span></div></div>
+    <div class="service-card"><span class="service-icon">🌸</span><h3 class="service-name">Mehndi Design</h3><p class="service-desc">Traditional and contemporary mehndi patterns — bridal full hands, casual, party designs crafted with precision.</p><div class="service-price">Starting from <span>PKR 1,000</span></div></div>
+    <div class="service-card"><span class="service-icon">💅</span><h3 class="service-name">Nails & Polish</h3><p class="service-desc">Manicure, pedicure, gel nails, nail art — complete nail care for beautifully groomed hands and feet.</p><div class="service-price">Starting from <span>PKR 600</span></div></div>
+    <div class="service-card"><span class="service-icon">⚗️</span><h3 class="service-name">Keratin Treatment</h3><p class="service-desc">Smooth, frizz-free hair with our professional keratin treatment — long-lasting results that transform your texture.</p><div class="service-price">Starting from <span>PKR 4,000</span></div></div>
+    <div class="service-card"><span class="service-icon">🧖‍♀️</span><h3 class="service-name">Threading & Waxing</h3><p class="service-desc">Precise eyebrow threading, face threading, and full-body waxing — smooth, clean results every time.</p><div class="service-price">Starting from <span>PKR 200</span></div></div>
+    <div class="service-card"><span class="service-icon">💄</span><h3 class="service-name">Party Makeup</h3><p class="service-desc">Glamorous event looks for weddings, parties, and formal occasions — bold or soft, we create your perfect look.</p><div class="service-price">Starting from <span>PKR 2,000</span></div></div>
+  </div>
+</section>
+
+<section id="gallery">
+  <div style="max-width:600px">
+    <span class="section-label">Our Portfolio</span>
+    <h2 class="section-title">Beauty <em>Transformations</em></h2>
+    <p class="section-sub">Every client is a canvas. Every service, a masterpiece.</p>
+  </div>
+  <div class="gallery-grid reveal">
+    <div class="gallery-item"><div class="gallery-box g1">👰‍♀️</div><div class="gallery-overlay"><span>✦</span></div></div>
+    <div class="gallery-item"><div class="gallery-box g2" style="min-height:160px">💇‍♀️</div><div class="gallery-overlay"><span>✦</span></div></div>
+    <div class="gallery-item"><div class="gallery-box g3" style="min-height:160px">💄</div><div class="gallery-overlay"><span>✦</span></div></div>
+    <div class="gallery-item"><div class="gallery-box g4" style="min-height:160px">🌸</div><div class="gallery-overlay"><span>✦</span></div></div>
+    <div class="gallery-item"><div class="gallery-box g5" style="min-height:160px">💅</div><div class="gallery-overlay"><span>✦</span></div></div>
+  </div>
+</section>
+
+<section id="pricing">
+  <span class="section-label">Transparent Pricing</span>
+  <h2 class="section-title">Service <em>Menu</em></h2>
+  <p class="section-sub" style="margin-bottom:2rem">Honest prices, premium results. No hidden charges — ever.</p>
+  <div class="pricing-tabs">
+    <button class="tab-btn active" onclick="switchTab('hair',this)">Hair</button>
+    <button class="tab-btn" onclick="switchTab('skin',this)">Skin & Face</button>
+    <button class="tab-btn" onclick="switchTab('bridal',this)">Bridal</button>
+    <button class="tab-btn" onclick="switchTab('nails',this)">Nails & Body</button>
+  </div>
+  <div class="pricing-content active" id="tab-hair">
+    <div class="price-row"><span class="price-name">Haircut (Basic)</span><span class="price-tag">PKR 500</span></div>
+    <div class="price-row"><span class="price-name">Blow Dry</span><span class="price-tag">PKR 700</span></div>
+    <div class="price-row"><span class="price-name">Hair Straightening</span><span class="price-tag">PKR 800</span></div>
+    <div class="price-row"><span class="price-name">Curling</span><span class="price-tag">PKR 900</span></div>
+    <div class="price-row"><span class="price-name">Messy Bun / Updo</span><span class="price-tag">PKR 1,000+</span></div>
+    <div class="price-row"><span class="price-name">Global Hair Color</span><span class="price-tag">PKR 2,500+</span></div>
+    <div class="price-row"><span class="price-name">Highlights / Balayage</span><span class="price-tag">PKR 4,000+</span></div>
+    <div class="price-row"><span class="price-name">Keratin Treatment</span><span class="price-tag">PKR 4,000+</span></div>
+  </div>
+  <div class="pricing-content" id="tab-skin">
+    <div class="price-row"><span class="price-name">Eyebrow Threading</span><span class="price-tag">PKR 100</span></div>
+    <div class="price-row"><span class="price-name">Full Face Threading</span><span class="price-tag">PKR 300</span></div>
+    <div class="price-row"><span class="price-name">Upper Lip Wax</span><span class="price-tag">PKR 150</span></div>
+    <div class="price-row"><span class="price-name">Full Face Wax</span><span class="price-tag">PKR 500</span></div>
+    <div class="price-row"><span class="price-name">Basic Facial</span><span class="price-tag">PKR 1,200</span></div>
+    <div class="price-row"><span class="price-name">Gold Facial</span><span class="price-tag">PKR 2,500</span></div>
+    <div class="price-row"><span class="price-name">Whitening Facial</span><span class="price-tag">PKR 3,000</span></div>
+    <div class="price-row"><span class="price-name">Cleanup</span><span class="price-tag">PKR 800</span></div>
+  </div>
+  <div class="pricing-content" id="tab-bridal">
+    <div class="price-row"><span class="price-name">Basic Bridal Makeup</span><span class="price-tag">PKR 5,000</span></div>
+    <div class="price-row"><span class="price-name">Premium Bridal Makeup</span><span class="price-tag">PKR 12,000+</span></div>
+    <div class="price-row"><span class="price-name">Engagement Makeup</span><span class="price-tag">PKR 4,000</span></div>
+    <div class="price-row"><span class="price-name">Mehndi Night Look</span><span class="price-tag">PKR 3,000</span></div>
+    <div class="price-row"><span class="price-name">Bridal Hair Styling</span><span class="price-tag">PKR 2,000+</span></div>
+    <div class="price-row"><span class="price-name">Full Bridal Package</span><span class="price-tag">PKR 20,000+</span></div>
+    <div class="price-row"><span class="price-name">Mehndi Design (Hands)</span><span class="price-tag">PKR 1,500+</span></div>
+    <div class="price-row"><span class="price-name">Pre-Bridal Package</span><span class="price-tag">PKR 8,000+</span></div>
+  </div>
+  <div class="pricing-content" id="tab-nails">
+    <div class="price-row"><span class="price-name">Manicure</span><span class="price-tag">PKR 600</span></div>
+    <div class="price-row"><span class="price-name">Pedicure</span><span class="price-tag">PKR 900</span></div>
+    <div class="price-row"><span class="price-name">Gel Nails</span><span class="price-tag">PKR 1,500+</span></div>
+    <div class="price-row"><span class="price-name">Nail Art</span><span class="price-tag">PKR 500+</span></div>
+    <div class="price-row"><span class="price-name">Full Arms Wax</span><span class="price-tag">PKR 800</span></div>
+    <div class="price-row"><span class="price-name">Full Legs Wax</span><span class="price-tag">PKR 1,000</span></div>
+    <div class="price-row"><span class="price-name">Full Body Wax</span><span class="price-tag">PKR 3,000</span></div>
+    <div class="price-row"><span class="price-name">Mehndi (Casual)</span><span class="price-tag">PKR 500</span></div>
+  </div>
+</section>
+
+<section id="testimonials">
+  <div style="text-align:center;margin-bottom:1rem">
+    <span class="section-label">Client Love</span>
+    <h2 class="section-title" style="text-align:center">What Our Clients <em>Say</em></h2>
+  </div>
+  <div class="testimonials-grid reveal">
+    <div class="testimonial-card">
+      <div class="stars">★★★★☆</div>
+      <p class="testimonial-text">"I went with my daughters for a hairstyle — a messy bun. It was a little expensive, but the work was absolutely amazing. My hair was very short, but they managed everything perfectly. All services were excellent."</p>
+      <div class="testimonial-author">Maliha Khalid</div>
+      <div class="testimonial-date">4 months ago · Google Review</div>
+    </div>
+    <div class="testimonial-card">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-text">"Amazing bridal makeup! They listened to exactly what I wanted and delivered a flawless look. My photos turned out stunning. Highly recommend for weddings and special events."</p>
+      <div class="testimonial-author">Verified Client</div>
+      <div class="testimonial-date">Recent · Google Review</div>
+    </div>
+    <div class="testimonial-card">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-text">"The staff is skilled and the salon has a nice atmosphere. I come here regularly for threading and facials. Great value for the quality of service you receive."</p>
+      <div class="testimonial-author">Regular Client</div>
+      <div class="testimonial-date">Google Review</div>
+    </div>
+  </div>
+</section>
+
+<section id="appointment">
+  <span class="section-label">Reserve Your Spot</span>
+  <h2 class="section-title">Book an <em>Appointment</em></h2>
+  <p class="section-sub">Fill in the form and we'll confirm via WhatsApp or phone within 2 hours.</p>
+  <div class="appt-grid">
+    <div class="reveal">
+      <div class="form-row" style="margin-bottom:1rem">
+        <div class="form-group"><label>Full Name</label><input type="text" id="appt-name" placeholder="Your name"></div>
+        <div class="form-group"><label>Phone / WhatsApp</label><input type="tel" id="appt-phone" placeholder="+92 3XX XXXXXXX"></div>
+      </div>
+      <div class="form-row" style="margin-bottom:1rem">
+        <div class="form-group"><label>Preferred Date</label><input type="date" id="appt-date"></div>
+        <div class="form-group"><label>Preferred Time</label><input type="time" id="appt-time" min="10:00" max="21:00"></div>
+      </div>
+      <div class="form-group">
+        <label>Service Required</label>
+        <select id="appt-service">
+          <option value="">Select a service</option>
+          <option>Bridal Makeover</option>
+          <option>Hair Styling / Cut</option>
+          <option>Hair Coloring</option>
+          <option>Keratin Treatment</option>
+          <option>Facial Treatment</option>
+          <option>Threading & Waxing</option>
+          <option>Mehndi Design</option>
+          <option>Manicure & Pedicure</option>
+          <option>Party / Event Makeup</option>
+          <option>Multiple Services</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Special Requests (Optional)</label>
+        <textarea id="appt-notes" placeholder="Any special requests or preferences..."></textarea>
+      </div>
+      <button class="submit-btn" onclick="submitAppt()">Confirm Appointment ✦</button>
+      <div class="success-msg" id="appt-success">✦ Request received! We'll contact you within 2 hours on WhatsApp to confirm.</div>
+    </div>
+    <div class="reveal">
+      <div class="info-block">
+        <h3>Salon Hours</h3>
+        <div class="hours-grid">
+          <div class="hours-row"><span class="day">Monday – Friday</span><span class="time">10:00 AM – 9:00 PM</span></div>
+          <div class="hours-row"><span class="day">Saturday</span><span class="time">10:00 AM – 10:00 PM</span></div>
+          <div class="hours-row"><span class="day">Sunday</span><span class="time">10:00 AM – 8:00 PM</span></div>
+        </div>
+      </div>
+      <div class="info-block">
+        <h3>Quick Contact</h3>
+        <div class="info-item"><span class="info-icon">📞</span><div class="info-text">+92 311 6729973<br><span style="font-size:0.78rem;color:rgba(255,255,255,0.35)">WhatsApp available</span></div></div>
+        <div class="info-item"><span class="info-icon">📍</span><div class="info-text">1-Club Road, Scheme-B, next to Cafe D'bono, Rahim Yar Khan 64200</div></div>
+      </div>
+      <a href="https://wa.me/923116729973?text=Hi%2C%20I'd%20like%20to%20book%20an%20appointment%20at%20Amber%20Beauty%20Salon" target="_blank" class="btn-primary" style="display:block;text-align:center;margin-top:1.5rem">💬 WhatsApp Us Directly</a>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <span class="section-label">Get in Touch</span>
+  <h2 class="section-title">Contact <em>Us</em></h2>
+  <div class="contact-grid">
+    <div class="reveal">
+      <div class="contact-card">
+        <h3>Amber Beauty Salon</h3>
+        <div class="contact-item">
+          <div class="contact-icon">📍</div>
+          <div class="contact-detail"><h4>Address</h4><p>1-Club Road, Scheme-B<br>Next to Cafe D'bono<br>Sadiq Club Residency<br>Rahim Yar Khan, 64200</p></div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">📞</div>
+          <div class="contact-detail"><h4>Phone & WhatsApp</h4><a href="tel:+923116729973">+92 311 6729973</a></div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">🕐</div>
+          <div class="contact-detail"><h4>Working Hours</h4><p>Mon–Sat: 10:00 AM – 9:00 PM<br>Sunday: 10:00 AM – 8:00 PM</p></div>
+        </div>
+        <div class="social-links">
+          <a href="https://wa.me/923116729973" target="_blank" class="social-link">💬</a>
+          <a href="#" class="social-link">📸</a>
+          <a href="#" class="social-link">👍</a>
+        </div>
+      </div>
+    </div>
+    <div class="contact-form reveal">
+      <div class="fg"><label>Your Name</label><input type="text" id="c-name" placeholder="Full name"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div class="fg"><label>Email</label><input type="email" id="c-email" placeholder="your@email.com"></div>
+        <div class="fg"><label>Phone</label><input type="tel" id="c-phone" placeholder="+92 3XX XXXXXXX"></div>
+      </div>
+      <div class="fg"><label>Subject</label><input type="text" id="c-subject" placeholder="How can we help you?"></div>
+      <div class="fg"><label>Message</label><textarea id="c-msg" placeholder="Tell us about your inquiry..."></textarea></div>
+      <button onclick="submitContact()" style="background:var(--gold);border:none;padding:0.9rem 2.5rem;font-family:'Jost',sans-serif;font-size:0.82rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--deep);border-radius:2px;cursor:pointer;transition:all 0.3s">Send Message ✦</button>
+      <div class="success-msg" id="contact-success" style="background:var(--blush);border-color:var(--gold);color:var(--gold-dark)">✦ Message received! We'll get back to you within 24 hours.</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">Amber <em>Beauty</em> Salon</div>
+  <p style="margin-top:0.5rem">1-Club Road, Scheme-B, Rahim Yar Khan · +92 311 6729973</p>
+  <p style="margin-top:0.5rem;font-size:0.72rem;opacity:0.5">© 2025 Amber Beauty Salon · All rights reserved · Crafted with ♥ for beautiful women</p>
+</footer>
+
+<script>
+  // Custom cursor
+  const cur = document.getElementById('cursor'), ring = document.getElementById('cursorRing');
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove',e=>{
+    mx=e.clientX; my=e.clientY;
+    cur.style.transform=`translate(${mx-5}px,${my-5}px)`;
+  });
+  (function anim(){rx+=(mx-rx-18)*0.12;ry+=(my-ry-18)*0.12;ring.style.transform=`translate(${rx}px,${ry}px)`;requestAnimationFrame(anim);})();
+
+  // Nav scroll
+  window.addEventListener('scroll',()=>document.getElementById('navbar').classList.toggle('scrolled',scrollY>60));
+
+  // Reveal
+  const obs=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('visible');}),{threshold:0.1});
+  document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+  // Tabs
+  function switchTab(id,btn){
+    document.querySelectorAll('.pricing-content').forEach(el=>el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.getElementById('tab-'+id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // Appointment
+  function submitAppt(){
+    const n=document.getElementById('appt-name').value, p=document.getElementById('appt-phone').value, s=document.getElementById('appt-service').value;
+    if(!n||!p||!s){alert('Please fill in name, phone, and select a service.');return;}
+    document.getElementById('appt-success').style.display='block';
+    setTimeout(()=>{
+      const msg=encodeURIComponent(`Hi! I'd like to book at Amber Beauty Salon.\n\nName: ${n}\nPhone: ${p}\nService: ${s}\nDate: ${document.getElementById('appt-date').value||'Flexible'}\nTime: ${document.getElementById('appt-time').value||'Flexible'}\nNotes: ${document.getElementById('appt-notes').value||'None'}`);
+      window.open('https://wa.me/923116729973?text='+msg,'_blank');
+    },1000);
+  }
+
+  // Contact
+  function submitContact(){
+    if(!document.getElementById('c-name').value||!document.getElementById('c-msg').value){alert('Please fill in your name and message.');return;}
+    document.getElementById('contact-success').style.display='block';
+  }
+
+  // Date min
+  document.getElementById('appt-date').min=new Date().toISOString().split('T')[0];
+</script>
+</body>
+</html>
